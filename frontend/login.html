@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bug Tracker - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #512da8 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -100px;
+            left: -100px;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(118, 75, 162, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -100px;
+            right: -100px;
+            animation: float 8s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(30px); }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-box {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 0 1px rgba(255, 255, 255, 0.5) inset;
+            padding: 50px 40px;
+            animation: slideUp 0.5s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo h1 {
+            font-size: 42px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .logo p {
+            color: #999;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 35px;
+            background: linear-gradient(90deg, #f8f9ff 0%, #f0f4ff 100%);
+            border-radius: 10px;
+            padding: 4px;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #888;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .tab-button.active {
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .tab-button:hover {
+            color: #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e8e8ff;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            background: #f8f9ff;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-row > .form-group {
+            margin-bottom: 0;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(102, 126, 234, 0.2);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 400;
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-error {
+            background-color: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+
+        .alert-success {
+            background-color: #efe;
+            color: #3c3;
+            border: 1px solid #cfc;
+        }
+
+        .alert-info {
+            background-color: #eff;
+            color: #36c;
+            border: 1px solid #cff;
+        }
+
+        .text-center {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 14px;
+            color: #999;
+            font-weight: 500;
+        }
+
+        .text-center a {
+            color: #667eea;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 700;
+            transition: color 0.3s ease;
+        }
+
+        .text-center a:hover {
+            color: #764ba2;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .modal-header {
+            margin-bottom: 25px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .modal-header p {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .auth-box {
+                padding: 25px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .logo h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="auth-box">
+            <div class="logo">
+                <h1>🐛 Bug Tracker</h1>
+                <p>Track and manage bugs efficiently</p>
+            </div>
+
+            <div class="alert" id="alertMessage"></div>
+
+            <!-- Tab Navigation -->
+            <div class="tabs">
+                <button class="tab-button active" onclick="switchTab('login')">Login</button>
+                <button class="tab-button" onclick="switchTab('register')">Register</button>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <form id="loginForm" class="form-section active" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" placeholder="user@example.com" required oninput="toggleLoginSecretField()">
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••" required>
+                </div>
+
+                <div class="form-group" id="loginSecretGroup">
+                    <label for="loginSecret">Secret Code (for Admin/Developer)</label>
+                    <input type="password" id="loginSecret" placeholder="Enter secret code" maxlength="6">
+                    <small>Leave this blank for regular user login.</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Login</button>
+
+                <div class="text-center">
+                    Don't have an account? <a onclick="switchTab('register')">Register here</a>
+                </div>
+            </form>
+
+            <!-- REGISTRATION FORM -->
+            <form id="registerForm" class="form-section" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" id="registerEmail" placeholder="user@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="registerPassword">Password</label>
+                    <input type="password" id="registerPassword" placeholder="••••••••" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="registerConfirmPassword">Confirm Password</label>
+                    <input type="password" id="registerConfirmPassword" placeholder="••••••••" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="registerRole">Register As</label>
+                    <select id="registerRole" onchange="toggleRegisterSecretField()">
+                        <option value="user">Regular User</option>
+                        <option value="developer">Developer</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="registerSecretGroup" style="display: none;">
+                    <label for="registerSecret">Secret Code (for Admin/Developer)</label>
+                    <input type="password" id="registerSecret" placeholder="Enter secret code" maxlength="6">
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="agreeTerms" required>
+                    <label for="agreeTerms">I agree to the terms and conditions</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Create Account</button>
+
+                <div class="text-center">
+                    Already have an account? <a onclick="switchTab('login')">Login here</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2FA Modal -->
+    <div id="twoFAModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔐 2FA Verification</h2>
+                <p>Enter the admin 2FA secret key to complete login</p>
+            </div>
+
+            <form id="twoFAForm" onsubmit="handleTwoFASubmit(event)">
+                <div class="form-group">
+                    <label for="twoFAKey">Secret Key</label>
+                    <input type="password" id="twoFAKey" placeholder="Enter 2FA secret key" required autofocus>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Verify</button>
+                <button type="button" class="btn btn-secondary" onclick="closeTwoFAModal()">Cancel</button>
+
+                <div class="loading" id="twoFALoading">
+                    <div class="spinner"></div>
+                    <p>Verifying...</p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE = '/api';
+        let currentSessionToken = null;
+        let currentUserId = null;
+
+        // Tab Switching
+        function switchTab(tab) {
+            const forms = document.querySelectorAll('.form-section');
+            const buttons = document.querySelectorAll('.tab-button');
+
+            forms.forEach(form => form.classList.remove('active'));
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            if (tab === 'login') {
+                document.getElementById('loginForm').classList.add('active');
+                buttons[0].classList.add('active');
+            } else {
+                document.getElementById('registerForm').classList.add('active');
+                buttons[1].classList.add('active');
+            }
+
+            clearAlert();
+        }
+
+        // Alert Management
+        function showAlert(message, type = 'error') {
+            const alert = document.getElementById('alertMessage');
+            alert.textContent = message;
+            alert.className = `alert show alert-${type}`;
+            window.scrollTo(0, 0);
+        }
+
+        function clearAlert() {
+            const alert = document.getElementById('alertMessage');
+            alert.classList.remove('show');
+        }
+
+        // Toggle Secret Code Field in Login
+        function toggleLoginSecretField() {
+            const secretGroup = document.getElementById('loginSecretGroup');
+
+            // Keep the login secret field visible because role cannot be
+            // determined reliably from the typed email alone.
+            secretGroup.style.display = 'block';
+        }
+
+        // Toggle Secret Code Field in Register
+        function toggleRegisterSecretField() {
+            const role = document.getElementById('registerRole').value;
+            const secretGroup = document.getElementById('registerSecretGroup');
+            if (role === 'admin' || role === 'developer') {
+                secretGroup.style.display = 'block';
+                document.getElementById('registerSecret').focus();
+            } else {
+                secretGroup.style.display = 'none';
+                document.getElementById('registerSecret').value = '';
+            }
+        }
+
+        // Login Handler
+        async function handleLogin(event) {
+            event.preventDefault();
+            clearAlert();
+
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const secretCode = document.getElementById('loginSecret').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.status === 202) {
+                    // 2FA Required
+                    currentSessionToken = data.session_token;
+                    currentUserId = data.user_id;
+                    showAlert(`Welcome ${data.email}! Please complete 2FA verification.`, 'info');
+                    openTwoFAModal();
+                } else if (response.status === 200) {
+                    // Check if admin or developer - if so, validate secret code
+                    if (data.user.role === 'admin' || data.user.role === 'developer') {
+                        const expectedSecret = data.user.role === 'admin' ? '050707' : '150707';
+                        if (secretCode !== expectedSecret) {
+                            showAlert(`Invalid secret code for ${data.user.role}`, 'error');
+                            return;
+                        }
+                    }
+
+                    // Login Successful
+                    localStorage.setItem('authToken', data.token);
+                    localStorage.setItem('userEmail', data.user.email);
+                    localStorage.setItem('userRole', data.user.role);
+                    localStorage.setItem('userId', data.user.id);
+                    
+                    showAlert('Login successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1500);
+                } else {
+                    showAlert(data.error || 'Login failed', 'error');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showAlert('Network error. Please try again.', 'error');
+            }
+        }
+
+        // Registration Handler
+        async function handleRegister(event) {
+            event.preventDefault();
+            clearAlert();
+
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            const role = document.getElementById('registerRole').value;
+            const secretCode = document.getElementById('registerSecret').value;
+            const agreeTerms = document.getElementById('agreeTerms').checked;
+
+            // Validate email format
+            if (!email || !email.includes('@')) {
+                showAlert('Please enter a valid email', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showAlert('Passwords do not match', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showAlert('Password must be at least 6 characters', 'error');
+                return;
+            }
+
+            // Validate secret code for admin and developer
+            if (role === 'admin' || role === 'developer') {
+                const expectedSecret = role === 'admin' ? '050707' : '150707';
+                if (secretCode !== expectedSecret) {
+                    showAlert(`Invalid secret code for ${role}`, 'error');
+                    return;
+                }
+            }
+
+            if (!agreeTerms) {
+                showAlert('You must agree to the terms and conditions', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        password: password,
+                        confirm_password: confirmPassword,
+                        role: role
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.status === 201) {
+                    localStorage.setItem('authToken', data.token);
+                    localStorage.setItem('userEmail', data.user.email);
+                    localStorage.setItem('userRole', data.user.role);
+                    localStorage.setItem('userId', data.user.id);
+                    
+                    showAlert('Registration successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1500);
+                } else {
+                    showAlert(data.error || 'Registration failed', 'error');
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                showAlert('Network error. Please try again.', 'error');
+            }
+        }
+
+        // 2FA Modal Functions
+        function openTwoFAModal() {
+            document.getElementById('twoFAModal').classList.add('show');
+            document.getElementById('twoFAKey').focus();
+        }
+
+        function closeTwoFAModal() {
+            document.getElementById('twoFAModal').classList.remove('show');
+            document.getElementById('twoFAForm').reset();
+            currentSessionToken = null;
+        }
+
+        // 2FA Submit Handler
+        async function handleTwoFASubmit(event) {
+            event.preventDefault();
+            const secretKey = document.getElementById('twoFAKey').value;
+            const loading = document.getElementById('twoFALoading');
+            const form = document.getElementById('twoFAForm');
+
+            loading.style.display = 'block';
+            form.style.opacity = '0.5';
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/verify-2fa`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        session_token: currentSessionToken,
+                        secret_key: secretKey
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.status === 200) {
+                    localStorage.setItem('authToken', data.token);
+                    localStorage.setItem('userEmail', data.user.email);
+                    localStorage.setItem('userRole', data.user.role);
+                    localStorage.setItem('userId', data.user.id);
+                    
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1000);
+                } else {
+                    showAlert(data.error || '2FA verification failed', 'error');
+                    loading.style.display = 'none';
+                    form.style.opacity = '1';
+                }
+            } catch (error) {
+                console.error('2FA error:', error);
+                showAlert('Network error. Please try again.', 'error');
+                loading.style.display = 'none';
+                form.style.opacity = '1';
+            }
+        }
+
+        // Check if already logged in
+        window.addEventListener('load', () => {
+            const token = localStorage.getItem('authToken');
+            if (token) {
+                window.location.href = 'index.html';
+            }
+        });
+    </script>
+</body>
+</html>

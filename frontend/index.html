@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bug Reporting System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <h1 class="logo">🐛 Bug Tracker</h1>
+            <div class="nav-links">
+                <a href="#" onclick="showSection('dashboard')" class="nav-link">Dashboard</a>
+                <a href="#" onclick="showSection('bugs')" class="nav-link user-admin-only hidden">🐛 Bugs</a>
+                <a href="#" onclick="showSection('report')" class="nav-link user-only hidden">Report Bug</a>
+                <a href="#" onclick="showSection('my-bugs')" class="nav-link user-only hidden">📋 My Bugs</a>
+                <a href="#" onclick="showSection('developer-dashboard')" class="nav-link developer-only hidden">👨‍💻 My Bugs</a>
+                <a href="#" onclick="showSection('users')" class="nav-link admin-only hidden">👤 Users</a>
+                <a href="#" onclick="showSection('admin-tools')" class="nav-link admin-only hidden">🛠️ Admin Tools</a>
+            </div>
+            <div class="nav-user">
+                <span id="roleIndicator" class="role-badge"></span>
+                <span id="userDisplay" class="user-info"></span>
+                <button onclick="toggleUserMenu()" class="user-menu-btn">⚙️</button>
+                <div id="userMenu" class="user-menu hidden">
+                    <a href="#" onclick="showProfile()">👤 Profile</a>
+                    <a href="#" onclick="handleLogout()" style="color: #ff4444;">🚪 Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="section">
+        <div class="container">
+            <h2>Dashboard</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Bugs</h3>
+                    <p id="total-bugs" class="stat-number">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Open Bugs</h3>
+                    <p id="open-bugs" class="stat-number">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>In Progress</h3>
+                    <p id="in-progress-bugs" class="stat-number">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Resolved</h3>
+                    <p id="resolved-bugs" class="stat-number">0</p>
+                </div>
+                <div class="stat-card critical">
+                    <h3>Critical Bugs</h3>
+                    <p id="critical-bugs" class="stat-number">0</p>
+                </div>
+            </div>
+
+            <div class="charts">
+                <div class="chart-container">
+                    <h3>Bugs by Status</h3>
+                    <div id="status-chart" class="chart"></div>
+                </div>
+                <div class="chart-container">
+                    <h3>Bugs by Severity</h3>
+                    <div id="severity-chart" class="chart"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bugs Section -->
+    <section id="bugs" class="section hidden">
+        <div class="container">
+            <h2>Bug Reports</h2>
+            
+            <div class="filters">
+                <input type="text" id="search-bugs" placeholder="Search bugs..." class="search-input">
+                <select id="filter-status" class="filter-select">
+                    <option value="">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="open">Open</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="closed">Closed</option>
+                </select>
+                <select id="filter-severity" class="filter-select">
+                    <option value="">All Severity</option>
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                    <option value="critical">Critical</option>
+                </select>
+            </div>
+
+            <div id="bugs-list" class="bugs-list"></div>
+        </div>
+    </section>
+
+    <!-- Report Bug Section -->
+    <section id="report" class="section hidden">
+        <div class="container">
+            <h2>Report a New Bug</h2>
+            <form id="report-form" class="form">
+                <div class="form-group">
+                    <label for="report-title">Title *</label>
+                    <input type="text" id="report-title" required placeholder="Brief description of the bug">
+                </div>
+
+                <div class="form-group">
+                    <label for="report-description">Description *</label>
+                    <textarea id="report-description" required placeholder="Detailed description of the bug" rows="6"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="report-severity">Severity</label>
+                        <select id="report-severity">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                            <option value="critical">Critical</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="report-screenshots">Screenshots</label>
+                    <input type="file" id="report-screenshots" multiple accept="image/*">
+                    <small>Attach images to help explain the bug</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="report-comments">Comments</label>
+                    <textarea id="report-comments" placeholder="Add any additional comments or notes" rows="4"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Submit Bug Report</button>
+            </form>
+
+            <div id="report-message" class="message hidden"></div>
+        </div>
+    </section>
+
+    <!-- My Bugs Section -->
+    <section id="my-bugs" class="section hidden">
+        <div class="container">
+            <h2>📋 My Reported Bugs</h2>
+            
+            <div class="filters">
+                <input type="text" id="search-my-bugs" placeholder="Search your bugs..." class="search-input">
+                <select id="filter-my-bugs-status" class="filter-select">
+                    <option value="">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="open">Open</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="closed">Closed</option>
+                </select>
+                <select id="filter-my-bugs-severity" class="filter-select">
+                    <option value="">All Severity</option>
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                    <option value="critical">Critical</option>
+                </select>
+            </div>
+
+            <div id="my-bugs-list" class="bugs-list"></div>
+        </div>
+    </section>
+
+    <!-- Users Section -->
+    <section id="users" class="section hidden">
+        <div class="container">
+            <h2>System Users</h2>
+            
+            <button onclick="showAddUserForm()" class="btn btn-primary">+ Add New User</button>
+
+            <form id="add-user-form" class="form hidden" style="margin: 20px 0;">
+                <div class="form-row">
+                    <div class="form-group">
+                        <input type="text" id="new-username" placeholder="Username" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="new-email" placeholder="Email" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <input type="text" id="new-fullname" placeholder="Full Name">
+                    </div>
+                    <div class="form-group">
+                        <select id="new-role">
+                            <option value="user">User</option>
+                            <option value="developer">Developer</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" onclick="addNewUser()" class="btn btn-primary">Create User</button>
+                <button type="button" onclick="hideAddUserForm()" class="btn btn-secondary">Cancel</button>
+            </form>
+
+            <div id="users-list" class="users-list"></div>
+        </div>
+    </section>
+
+    <!-- Admin Tools Section -->
+    <section id="admin-tools" class="section admin-only hidden">
+        <div class="container">
+            <h2>🛠️ Admin Tools & Management</h2>
+            <div class="admin-tools-grid">
+                <div class="admin-tool-card">
+                    <h3>📊 Bug Statistics</h3>
+                    <p>Total bugs submitted: <strong id="admin-total-bugs">0</strong></p>
+                    <p>Open/Pending: <strong id="admin-open-bugs">0</strong></p>
+                    <p>Resolved: <strong id="admin-resolved-bugs">0</strong></p>
+                    <button onclick="loadAdminStatistics()" class="btn btn-primary btn-small">Refresh Stats</button>
+                </div>
+                <div class="admin-tool-card">
+                    <h3>👥 User Management</h3>
+                    <p>Total users: <strong id="admin-total-users">0</strong></p>
+                    <p>Active users: <strong id="admin-active-users">0</strong></p>
+                    <button onclick="showSection('users')" class="btn btn-primary btn-small">Manage Users</button>
+                </div>
+                <div class="admin-tool-card">
+                    <h3>🔐 System Security</h3>
+                    <p>Failed login attempts: <strong id="admin-failed-logins">0</strong></p>
+                    <p>Last login: <strong id="admin-last-login">N/A</strong></p>
+                    <button onclick="alert('View detailed security logs')" class="btn btn-primary btn-small">View Logs</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Developer Dashboard Section -->
+    <section id="developer-dashboard" class="section hidden">
+        <div class="container">
+            <h2>👨‍💻 Developer Dashboard - My Assigned Bugs</h2>
+            
+            <div class="dev-stats-grid">
+                <div class="dev-stat-card">
+                    <h3>Assigned Bugs</h3>
+                    <p id="dev-total-bugs" class="stat-number">0</p>
+                </div>
+                <div class="dev-stat-card">
+                    <h3>Open</h3>
+                    <p id="dev-open-bugs" class="stat-number">0</p>
+                </div>
+                <div class="dev-stat-card">
+                    <h3>In Progress</h3>
+                    <p id="dev-in-progress-bugs" class="stat-number">0</p>
+                </div>
+                <div class="dev-stat-card">
+                    <h3>Resolved</h3>
+                    <p id="dev-resolved-bugs" class="stat-number">0</p>
+                </div>
+            </div>
+
+            <div class="dev-filters">
+                <select id="dev-filter-status" class="filter-select" onchange="loadDeveloperAssignedBugs()">
+                    <option value="">All Status</option>
+                    <option value="open">Open</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                </select>
+            </div>
+
+            <div id="dev-bugs-list" class="bugs-list"></div>
+        </div>
+    </section>
+
+    <!-- Bug Detail Modal for Developers -->
+    <div id="dev-bug-modal" class="modal hidden">
+        <div class="modal-content"></div>
+    </div>
+
+    <!-- Bug Detail Modal for Admins -->
+    <div id="bug-modal" class="modal hidden">
+        <div class="modal-content">
+            <div id="bug-detail-content"></div>
+            <div id="bug-comments" style="margin-top: 30px;"></div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2024 Bug Reporting System. All rights reserved.</p>
+    </footer>
+
+    <script src="auth.js"></script>
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
